@@ -1,4 +1,9 @@
 # --- lõi (bắt buộc) ---
+openai>=1.40.0
+pyyaml
+rich
+openpyxl
+seaborn
 pandas
 pyarrow
 numpy

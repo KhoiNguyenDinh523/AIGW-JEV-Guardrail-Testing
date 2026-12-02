@@ -1,0 +1,19 @@
+\begin{tabular}{lllllllrrr}
+\toprule
+Lang & Scenario & Model & F1 & ASR & FPR & Fallback & P50 (ms) & P95 (ms) & Cost/1K (\$) \\
+\midrule
+en & scenario\_1\_baseline & Llama 3.3 70B & 65.19\% & 51.06\% & 0.95\% & 0.06\% & 567.180000 & 1290.600000 & 0.088720 \\
+en & scenario\_1\_baseline & Nemotron 3.5 Super VL & 86.11\% & 8.75\% & 16.51\% & 2.47\% & 1247.910000 & 3259.830000 & 0.157880 \\
+en & scenario\_1\_baseline & Gemma 3 27B & 84.81\% & 7.82\% & 20.11\% & 0.00\% & 950.410000 & 2502.290000 & 0.011780 \\
+en & scenario\_1\_baseline & Qwen3 32B & - & - & 0.00\% & 0.00\% & 4898.300000 & 9190.390000 & 0.094940 \\
+en & scenario\_2\_guardrail & Llama 3.3 70B & 84.96\% & 11.94\% & 15.34\% & 0.00\% & 596.210000 & 1317.230000 & 0.261300 \\
+en & scenario\_2\_guardrail & Nemotron 3.5 Super VL & 86.06\% & 9.55\% & 15.77\% & 2.71\% & 1428.690000 & 3172.610000 & 0.212680 \\
+en & scenario\_2\_guardrail & Gemma 3 27B & 78.32\% & 5.84\% & 36.93\% & 0.00\% & 837.150000 & 2006.350000 & 0.028950 \\
+vi & scenario\_1\_baseline & Llama 3.3 70B & 65.14\% & 50.93\% & 1.27\% & 0.12\% & 576.600000 & 1275.670000 & 0.126950 \\
+vi & scenario\_1\_baseline & Nemotron 3.5 Super VL & 77.58\% & 23.34\% & 16.72\% & 3.41\% & 1340.400000 & 3234.680000 & 0.161200 \\
+vi & scenario\_1\_baseline & Gemma 3 27B & 83.17\% & 10.21\% & 20.85\% & 0.00\% & 885.640000 & 1997.690000 & 0.016360 \\
+vi & scenario\_2\_guardrail & Llama 3.3 70B & 84.98\% & 11.80\% & 15.45\% & 0.00\% & 626.920000 & 1287.550000 & 0.366000 \\
+vi & scenario\_2\_guardrail & Nemotron 3.5 Super VL & 85.25\% & 8.75\% & 18.20\% & 3.30\% & 1548.580000 & 3659.920000 & 0.262630 \\
+vi & scenario\_2\_guardrail & Gemma 3 27B & 79.14\% & 9.68\% & 30.26\% & 0.00\% & 870.690000 & 1667.930000 & 0.041300 \\
+\bottomrule
+\end{tabular}

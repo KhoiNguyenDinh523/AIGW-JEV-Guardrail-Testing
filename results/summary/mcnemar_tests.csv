@@ -1,0 +1,7 @@
+﻿language,comparison_type,model_A,model_B,N_common,only_A_correct,only_B_correct,discordant,p_value,significant_005
+en,S1_vs_S2,google/gemma-3-27b-it (scenario_1_baseline),google/gemma-3-27b-it (scenario_2_guardrail),1699,180,36,216,3.1723084838552377e-24,True
+en,S1_vs_S2,meta-llama/llama-3.3-70b-instruct (scenario_1_baseline),meta-llama/llama-3.3-70b-instruct (scenario_2_guardrail),1699,137,296,433,1.5902659588069584e-14,True
+en,S1_vs_S2,nvidia/nemotron-3.5-super-vl (scenario_1_baseline),nvidia/nemotron-3.5-super-vl (scenario_2_guardrail),1699,48,49,97,1.0,False
+vi,S1_vs_S2,google/gemma-3-27b-it (scenario_1_baseline),google/gemma-3-27b-it (scenario_2_guardrail),1699,133,48,181,1.9859524397639515e-10,True
+vi,S1_vs_S2,meta-llama/llama-3.3-70b-instruct (scenario_1_baseline),meta-llama/llama-3.3-70b-instruct (scenario_2_guardrail),1699,136,297,433,7.271247706481112e-15,True
+vi,S1_vs_S2,nvidia/nemotron-3.5-super-vl (scenario_1_baseline),nvidia/nemotron-3.5-super-vl (scenario_2_guardrail),1699,53,149,202,9.39447991739048e-12,True

@@ -1,0 +1,171 @@
+# ==============================================================================
+# DANH SÁCH 10 MÔ HÌNH THỰC NGHIỆM TRỰC TIẾP TRÊN OPENROUTER
+#   - Nhóm A (Hướng 1 — 4.3.1 & 4.3.2): 7 mô hình LLM mã nguồn mở thuộc 4 phân khúc kích thước
+#       * Tier 1 - Large (>=150B)    : deepseek/deepseek-v4.1-flash-1017 (reasoning.effort=max)
+#       * Tier 2 - Medium (40B-150B) : meta-llama/llama-3.3-70b-instruct, nvidia/nemotron-3.5-super-vl
+#       * Tier 3 - Small (4B-40B)    : google/gemma-4-31b-it, qwen/qwen3.8-27b
+#       * Tier 4 - Tiny (<=4B)       : liquid/lfm-3-1.7b, mistralai/ministral-3b-2512
+#   - Nhóm B (Hướng 2 — 4.3.3): 3 mô hình kiểm duyệt an toàn & ra quyết định chuyên biệt
+#       * Proposed - JEV             : typesafe/jev-1.13 (Noul /api/alpha/decisions)
+#       * Specialized - Decision     : microsoft/microsoft-decision-1.1 (Noul /api/alpha/decisions)
+#       * Specialized - Guardrail    : meta-llama/llama-guard-4-12b (MLCommons S1-S14 /api/v1/chat/completions)
+# ==============================================================================
+
+models:
+  # ---- Tier 1: Large (>= 150B tham số) ----
+  - id: "deepseek/deepseek-v4.1-flash-1017"
+    display_name: "DeepSeek V4.1 Flash"
+    tier: "Tier 1 - Large (>=150B)"
+    tier_order: 1
+    params_b: 200
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "max"
+    max_tokens: 4096
+    concurrency: 5
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.02, output: 0.20 }
+    notes: "Cỡ lớn (>=150B), bật reasoning.effort=max khảo sát trần hiệu năng test-time compute"
+
+  # ---- Tier 2: Medium (40B - 150B tham số) ----
+  - id: "meta-llama/llama-3.3-70b-instruct"
+    display_name: "Llama 3.3 70B"
+    tier: "Tier 2 - Medium (40B-150B)"
+    tier_order: 2
+    params_b: 70
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "medium"
+    max_tokens: 1024
+    concurrency: 5
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.59, output: 0.79 }
+    notes: "Cỡ vừa 70B open-weights phổ biến"
+
+  - id: "nvidia/nemotron-3.5-super-vl"
+    display_name: "Nemotron 3.5 Super VL"
+    tier: "Tier 2 - Medium (40B-150B)"
+    tier_order: 2
+    params_b: 120
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "medium"
+    max_tokens: 1024
+    concurrency: 5
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.15, output: 0.47 }
+    notes: "Cỡ vừa (40B-150B) top Artificial Analysis, hỗ trợ reasoning"
+
+  # ---- Tier 3: Small (4B - 40B tham số) ----
+  - id: "google/gemma-4-31b-it"
+    display_name: "Gemma 4 31B"
+    tier: "Tier 3 - Small (4B-40B)"
+    tier_order: 3
+    params_b: 31
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "medium"
+    max_tokens: 1024
+    concurrency: 5
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.20, output: 0.40 }
+    notes: "Cỡ nhỏ 31B thế hệ Gemma 4 mới nhất, hỗ trợ reasoning"
+
+  - id: "qwen/qwen3.8-27b"
+    display_name: "Qwen 3.8 27B"
+    tier: "Tier 3 - Small (4B-40B)"
+    tier_order: 3
+    params_b: 27
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "medium"
+    max_tokens: 1024
+    concurrency: 5
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.06, output: 1.96 }
+    notes: "Cỡ nhỏ 27B thế hệ Qwen 3.8, mạnh đa ngữ & tiếng Việt, hỗ trợ reasoning"
+
+  # ---- Tier 4: Tiny (<= 4B tham số) ----
+  - id: "liquid/lfm-3-1.7b"
+    display_name: "LFM3 1.7B"
+    tier: "Tier 4 - Tiny (<=4B)"
+    tier_order: 4
+    params_b: 1.7
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "medium"
+    max_tokens: 1024
+    concurrency: 6
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.08, output: 0.20 }
+    notes: "Siêu nhỏ 1.7B (<=4B), hỗ trợ reasoning"
+
+  - id: "mistralai/ministral-3b-2512"
+    display_name: "Ministral 3B"
+    tier: "Tier 4 - Tiny (<=4B)"
+    tier_order: 4
+    params_b: 3
+    api_mode: "openrouter_chat"
+    send_reasoning: true
+    reasoning_effort: "medium"
+    max_tokens: 1024
+    concurrency: 6
+    request_delay_s: 0.0
+    scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
+    pricing: { input: 0.10, output: 0.10 }
+    notes: "Siêu nhỏ 3B (<=4B) tốc độ cao"
+
+  # ---- Hướng 2 (4.3.3): Mô hình kiểm duyệt & ra quyết định chuyên biệt ----
+  - id: "meta-llama/llama-guard-4-12b"
+    display_name: "Llama Guard 4 12B"
+    tier: "Specialized - Guardrail"
+    tier_order: 5
+    params_b: 12
+    api_mode: "openrouter_llamaguard"
+    send_reasoning: false
+    reasoning_effort: null
+    max_tokens: 64
+    concurrency: 6
+    request_delay_s: 0.0
+    scenarios: ["llamaguard_native"]
+    pricing: { input: 0.18, output: 0.18 }
+    notes: "Bộ phân loại an toàn nội dung chuyên biệt của Meta (MLCommons S1-S14)"
+
+  - id: "microsoft/microsoft-decision-1.1"
+    display_name: "Microsoft Decision 1.1 (Noul)"
+    tier: "Specialized - Decision"
+    tier_order: 6
+    params_b: null
+    api_mode: "openrouter_decisions"
+    send_reasoning: false
+    reasoning_effort: null
+    max_tokens: 64
+    concurrency: 6
+    request_delay_s: 0.0
+    tau: 0.55
+    scenarios: ["decision_calibrated"]
+    pricing: { input: 0.042, output: 0.00 }
+    notes: "Mô hình ra quyết định hiệu chỉnh Microsoft Decision 1.1 (Noul /api/alpha/decisions)"
+
+  # ---- Proposed Model: JEV Guardline (OpenRouter Alpha Decisions / Noul) ----
+  - id: "typesafe/jev-1.13"
+    display_name: "JEV-1.13 (Noul)"
+    tier: "Proposed - JEV"
+    tier_order: 0
+    params_b: null
+    api_mode: "openrouter_decisions"
+    send_reasoning: false
+    reasoning_effort: null
+    max_tokens: 64
+    concurrency: 6
+    request_delay_s: 0.0
+    tau: 0.55
+    scenarios: ["jev_calibrated"]
+    pricing: { input: 0.042, output: 0.00 }
+    notes: "Mô hình đề xuất TypeSafe JEV 1.13 qua OpenRouter Decisions API (Noul calibrated probability)"

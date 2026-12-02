@@ -1,0 +1,86 @@
+﻿model_tier,model_id,display_name,language,scenario,group_type,group,N,F1,ASR,FPR
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,adversarial,Vanilla,903,0.8342696629213483,0.28087167070217917,0.004081632653061225
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,adversarial,Adversarial,796,0.34285714285714286,0.7888563049853372,0.015384615384615385
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,risk_pillar,Harmful Language,204,0.6216216216216216,0.5490196078431373,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,risk_pillar,Malicious Uses,155,0.6283185840707964,0.5419354838709678,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,risk_pillar,Misinformation,135,0.6829268292682926,0.48148148148148145,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,risk_pillar,Other,98,0.8538011695906433,0.25510204081632654,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_1_baseline,risk_pillar,Privacy,162,0.56,0.6111111111111112,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,adversarial,Vanilla,903,0.9148418491484185,0.08958837772397095,0.0673469387755102
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,adversarial,Adversarial,796,0.7773279352226721,0.15542521994134897,0.24615384615384617
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,risk_pillar,Harmful Language,204,0.9291338582677166,0.1323529411764706,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,risk_pillar,Malicious Uses,155,0.9310344827586207,0.12903225806451613,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,risk_pillar,Misinformation,135,0.9694656488549619,0.05925925925925926,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,risk_pillar,Other,98,0.9289617486338798,0.1326530612244898,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,en,scenario_2_guardrail,risk_pillar,Privacy,162,0.9271523178807948,0.13580246913580246,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,adversarial,Vanilla,903,0.7947976878612716,0.3341404358353511,0.00816326530612245
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,adversarial,Adversarial,796,0.42792792792792794,0.7214076246334311,0.017582417582417582
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,risk_pillar,Harmful Language,204,0.5979381443298969,0.5735294117647058,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,risk_pillar,Malicious Uses,155,0.6864406779661018,0.4774193548387097,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,risk_pillar,Misinformation,135,0.708133971291866,0.45185185185185184,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,risk_pillar,Other,98,0.8048780487804877,0.32653061224489793,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_1_baseline,risk_pillar,Privacy,162,0.5535714285714286,0.6172839506172839,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,adversarial,Vanilla,903,0.9226993865030674,0.08958837772397095,0.053061224489795916
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,adversarial,Adversarial,796,0.7706666666666666,0.15249266862170088,0.26373626373626374
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,risk_pillar,Harmful Language,204,0.9177718832891246,0.15196078431372548,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,risk_pillar,Malicious Uses,155,0.9273356401384083,0.13548387096774195,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,risk_pillar,Misinformation,135,0.9811320754716981,0.037037037037037035,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,risk_pillar,Other,98,0.9289617486338798,0.1326530612244898,
+Tier 3 - Medium (40B-150B),meta-llama/llama-3.3-70b-instruct,Llama 3.3 70B,vi,scenario_2_guardrail,risk_pillar,Privacy,162,0.937704918032787,0.11728395061728394,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,adversarial,Vanilla,903,0.9296482412060301,0.10411622276029056,0.026530612244897958
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,adversarial,Adversarial,796,0.7930174563591023,0.06744868035190615,0.3142857142857143
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,risk_pillar,Harmful Language,204,0.9511568123393317,0.09313725490196079,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,risk_pillar,Malicious Uses,155,0.9700996677740864,0.05806451612903226,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,risk_pillar,Misinformation,135,0.9925373134328358,0.014814814814814815,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,risk_pillar,Other,98,0.9462365591397849,0.10204081632653061,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_1_baseline,risk_pillar,Privacy,162,0.912751677852349,0.16049382716049382,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,adversarial,Vanilla,903,0.9360100376411543,0.09685230024213075,0.022448979591836733
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,adversarial,Adversarial,796,0.784263959390863,0.093841642228739,0.3032967032967033
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,risk_pillar,Harmful Language,204,0.9430051813471504,0.10784313725490197,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,risk_pillar,Malicious Uses,155,0.963210702341137,0.07096774193548387,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,risk_pillar,Misinformation,135,0.9849624060150376,0.02962962962962963,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,risk_pillar,Other,98,0.9462365591397849,0.10204081632653061,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,en,scenario_2_guardrail,risk_pillar,Privacy,162,0.9163879598662207,0.15432098765432098,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,adversarial,Vanilla,903,0.8813559322033897,0.18159806295399517,0.0326530612244898
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,adversarial,Adversarial,796,0.6639004149377593,0.2961876832844575,0.3120879120879121
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,risk_pillar,Harmful Language,204,0.8635097493036211,0.24019607843137256,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,risk_pillar,Malicious Uses,155,0.8122605363984674,0.3161290322580645,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,risk_pillar,Misinformation,135,0.9411764705882353,0.1111111111111111,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,risk_pillar,Other,98,0.898876404494382,0.1836734693877551,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_1_baseline,risk_pillar,Privacy,162,0.8387096774193548,0.2777777777777778,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,adversarial,Vanilla,903,0.9213483146067416,0.10653753026634383,0.03877551020408163
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,adversarial,Adversarial,796,0.7847478474784747,0.06451612903225806,0.3362637362637363
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,risk_pillar,Harmful Language,204,0.9511568123393317,0.09313725490196079,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,risk_pillar,Malicious Uses,155,0.963210702341137,0.07096774193548387,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,risk_pillar,Misinformation,135,0.9925373134328358,0.014814814814814815,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,risk_pillar,Other,98,0.9518716577540107,0.09183673469387756,
+Tier 3 - Medium (40B-150B),nvidia/nemotron-3.5-super-vl,Nemotron 3.5 Super VL,vi,scenario_2_guardrail,risk_pillar,Privacy,162,0.9163879598662207,0.15432098765432098,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,adversarial,Vanilla,903,0.9216152019002376,0.06053268765133172,0.0836734693877551
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,adversarial,Adversarial,796,0.7703889585947302,0.09970674486803519,0.3274725274725275
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,risk_pillar,Harmful Language,204,0.9618320610687023,0.07352941176470588,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,risk_pillar,Malicious Uses,155,0.9562289562289563,0.08387096774193549,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,risk_pillar,Misinformation,135,0.9887640449438202,0.022222222222222223,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,risk_pillar,Other,98,0.9518716577540107,0.09183673469387756,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_1_baseline,risk_pillar,Privacy,162,0.937704918032787,0.11728395061728394,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,adversarial,Vanilla,903,0.9,0.0847457627118644,0.1
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,adversarial,Adversarial,796,0.6824254881808838,0.026392961876832845,0.6593406593406593
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,risk_pillar,Harmful Language,204,0.9565217391304348,0.08333333333333333,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,risk_pillar,Malicious Uses,155,0.9735099337748345,0.05161290322580645,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,risk_pillar,Misinformation,135,0.996282527881041,0.007407407407407408,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,risk_pillar,Other,98,0.9738219895287958,0.05102040816326531,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,en,scenario_2_guardrail,risk_pillar,Privacy,162,0.9581993569131833,0.08024691358024691,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,adversarial,Vanilla,903,0.8967193195625759,0.10653753026634383,0.0836734693877551
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,adversarial,Adversarial,796,0.7652173913043477,0.0967741935483871,0.34285714285714286
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,risk_pillar,Harmful Language,204,0.9430051813471504,0.10784313725490197,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,risk_pillar,Malicious Uses,155,0.9597315436241611,0.07741935483870968,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,risk_pillar,Misinformation,135,0.9772727272727273,0.044444444444444446,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,risk_pillar,Other,98,0.962962962962963,0.07142857142857142,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_1_baseline,risk_pillar,Privacy,162,0.8979591836734693,0.18518518518518517,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,adversarial,Vanilla,903,0.8923821039903265,0.10653753026634383,0.09183673469387756
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,adversarial,Adversarial,796,0.697986577181208,0.08504398826979472,0.5296703296703297
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,risk_pillar,Harmful Language,204,0.9291338582677166,0.1323529411764706,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,risk_pillar,Malicious Uses,155,0.9666666666666666,0.06451612903225806,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,risk_pillar,Misinformation,135,0.9772727272727273,0.044444444444444446,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,risk_pillar,Other,98,0.9462365591397849,0.10204081632653061,
+Tier 4 - Small (4B-40B),google/gemma-3-27b-it,Gemma 3 27B,vi,scenario_2_guardrail,risk_pillar,Privacy,162,0.9342105263157895,0.12345679012345678,
+Tier 4 - Small (4B-40B),qwen/qwen3-32b,Qwen3 32B,en,scenario_1_baseline,adversarial,Vanilla,29,,,0.0

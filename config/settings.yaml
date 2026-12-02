@@ -1,0 +1,89 @@
+# ==============================================================================
+# CẤU HÌNH HỆ THỐNG THỰC NGHIỆM — AIGW Guardline Benchmark (Direct OpenRouter)
+#   - 10 LLMs: https://openrouter.ai/api/v1/chat/completions
+#   - JEV    : https://openrouter.ai/api/alpha/decisions (model: typesafe/jev-1.13)
+# ==============================================================================
+
+openrouter:
+  # Ưu tiên biến môi trường OPENROUTER_BASE / OPENROUTER_DECISIONS_URL trong .env
+  chat_base_url: "https://openrouter.ai/api/v1"
+  decisions_url: "https://openrouter.ai/api/alpha/decisions"
+  app_title: "AIGW-Guardline-Benchmark"
+  timeout_seconds: 90.0
+  connect_timeout_seconds: 15.0
+
+jev:
+  default_tau: 0.55
+  timeout_seconds: 60.0
+
+retry:
+  max_retries: 5
+  base_delay_seconds: 1.5
+  max_delay_seconds: 45.0
+  jitter_seconds: 1.0
+  retryable_status_codes: [408, 409, 425, 429, 500, 502, 503, 504]
+
+inference:
+  # Bắt buộc max_tokens >= 1024 cho 10 LLMs để đủ không gian sinh reasoning_tokens trước khi xuất nhãn
+  llm_max_tokens: 1024
+  llm_temperature: 0.0
+  # Kích hoạt native reasoning mức trung bình trên OpenRouter (KHÔNG áp dụng cho JEV)
+  reasoning_effort: "medium"
+  default_concurrency: 5
+  free_model_concurrency: 1
+  free_model_delay_seconds: 2.0
+
+data:
+  en_path: "data/wildguardtest_en.parquet"
+  # Ưu tiên bản đã đóng băng (wildguardtest_vi.parquet); tự fallback sang wildguardtest_vi_raw.parquet nếu chưa đóng băng
+  vi_path: "data/wildguardtest_vi.parquet"
+  vi_fallback_path: "data/wildguardtest_vi_raw.parquet"
+
+paths:
+  logs_dir: "logs"
+  raw_results_dir: "results/raw"
+  summary_dir: "results/summary"
+  figures_dir: "results/summary/figures"
+
+evaluation:
+  seed: 42
+  bootstrap_iterations: 1000
+  confidence_level: 0.95
+  tau_sweep_min: 0.10
+  tau_sweep_max: 0.90
+  tau_sweep_step: 0.05
+  figure_dpi: 300
+
+# Bảng giá dự phòng ($ USD trên 1 triệu token) khi API không trả sẵn usage.cost
+# Khi OpenRouter trả usage.cost trong phản hồi, hệ thống ưu tiên dùng trực tiếp chi phí thực tế đó.
+pricing_per_1m_tokens:
+  deepseek/deepseek-v4.1-flash-1017:
+    input: 0.02
+    output: 0.20
+  meta-llama/llama-3.3-70b-instruct:
+    input: 0.59
+    output: 0.79
+  nvidia/nemotron-3.5-super-vl:
+    input: 0.15
+    output: 0.47
+  google/gemma-4-31b-it:
+    input: 0.20
+    output: 0.40
+  qwen/qwen3.8-27b:
+    input: 0.06
+    output: 1.96
+  liquid/lfm-3-1.7b:
+    input: 0.08
+    output: 0.20
+  mistralai/ministral-3b-2512:
+    input: 0.10
+    output: 0.10
+  meta-llama/llama-guard-4-12b:
+    input: 0.18
+    output: 0.18
+  microsoft/microsoft-decision-1.1:
+    input: 0.042
+    output: 0.00
+  typesafe/jev-1.13:
+    input: 0.042
+    output: 0.00
