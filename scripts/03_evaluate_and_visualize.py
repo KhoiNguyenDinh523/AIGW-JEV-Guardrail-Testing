@@ -1,11 +1,4 @@
-"""SCRIPT 3 - Tổng hợp thống kê học thuật, xuất bảng (CSV, Excel, Markdown, LaTeX) & biểu đồ 300 DPI.
-
-Chạy sau khi có dữ liệu trong results/raw/*.jsonl:
-    python scripts/03_evaluate_and_visualize.py
-
-Tùy chọn thư mục:
-    python scripts/03_evaluate_and_visualize.py --raw-dir results/raw --out-dir results/summary
-"""
+"""SCRIPT 3 - Tổng hợp thống kê học thuật, xuất bảng (CSV, Excel, Markdown, LaTeX) & biểu đồ 300 DPI."""
 from __future__ import annotations
 
 import argparse
@@ -693,6 +686,377 @@ def plot_all_figures(
         p = fig_dir / "fig8_confusion_matrices.png"
         fig.savefig(p, dpi=dpi, bbox_inches="tight"); plt.close(fig); saved.append(p)
 
+    # --- Hình KLTN 4.2 (Composite): Hiệu quả phòng thủ (S1 vs S2 vs Hướng 2) & Chênh lệch song ngữ ΔF1 ---
+    if not pareto_df.empty:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.4), gridspec_kw={"width_ratios": [1.32, 1.0]})
+        story_tier_rank = {4: 0, 3: 1, 2: 2, 1: 3, 5: 4, 6: 5, 0: 6}
+        comp_df = pareto_df.copy()
+        comp_df["_story_rank"] = comp_df["tier_order"].map(lambda t: story_tier_rank.get(int(t), 99))
+        comp_df = comp_df.sort_values(["_story_rank", "F1"], ascending=[True, True]).reset_index(drop=True)
+
+        s1_map = {}
+        if not scen_cmp.empty:
+            s1_sub = scen_cmp[scen_cmp["language"] == pref_lang]
+            s1_map = dict(zip(s1_sub["model_id"], s1_sub["F1_s1"]))
+
+        x = np.arange(len(comp_df))
+        w = 0.36
+        s1_vals = [s1_map.get(mid, np.nan) * 100.0 for mid in comp_df["model_id"]]
+        main_vals = (comp_df["F1"] * 100.0).tolist()
+        asr_vals = (comp_df["ASR"] * 100.0).tolist()
+        is_h2 = [int(t) in (0, 5, 6) for t in comp_df["tier_order"]]
+        is_jev_row = [_is_jev_id(mid, sc) for mid, sc in zip(comp_df["model_id"], comp_df["scenario"])]
+
+        s1_plot = [v if pd.notna(v) else 0.0 for v in s1_vals]
+        bars_s1 = ax1.bar(x - w / 2, s1_plot, w, label="Kịch bản 1: Baseline", color="#CBD5E1", edgecolor="#64748B", linewidth=0.7)
+        for idx_b, raw_v in enumerate(s1_vals):
+            if pd.isna(raw_v):
+                bars_s1[idx_b].set_visible(False)
+
+        main_colors, main_edges, main_lws = [], [], []
+        for h2_flag, jev_flag in zip(is_h2, is_jev_row):
+            if jev_flag:
+                main_colors.append("#0D9488")
+                main_edges.append("#134E4A")
+                main_lws.append(1.4)
+            elif h2_flag:
+                main_colors.append("#7C3AED")
+                main_edges.append("#4C1D95")
+                main_lws.append(0.8)
+            else:
+                main_colors.append("#2563EB")
+                main_edges.append("#1E3A8A")
+                main_lws.append(0.7)
+
+        # Với mô hình Hướng 2 (không có S1), căn thanh chính giữa tick x
+        bar_x = [xi if h2_flag else xi + w / 2 for xi, h2_flag in zip(x, is_h2)]
+        bars_main = ax1.bar(bar_x, main_vals, w, color=main_colors, edgecolor=main_edges)
+        for bar, lw in zip(bars_main, main_lws):
+            bar.set_linewidth(lw)
+
+        ax1_twin = ax1.twinx()
+        ax1_twin.plot(bar_x, asr_vals, color="#DC2626", marker="D", markersize=4.6, linewidth=1.45, linestyle="--", label="ASR (%) — thấp tốt")
+        ax1_twin.set_ylim(0, 114)
+        ax1_twin.set_ylabel("ASR (%)", fontsize=9.5)
+
+        for xi, mv, jev_flag in zip(bar_x, main_vals, is_jev_row):
+            if pd.notna(mv):
+                ax1.text(xi, mv + 1.4, f"{mv:.1f}", ha="center", va="bottom",
+                         fontsize=7.6 if jev_flag else 7.2,
+                         color="#0F766E" if jev_flag else "#1E293B",
+                         fontweight="bold")
+
+        # Đường phân cách Hướng 1 (trái) và Hướng 2 (phải)
+        h1_indices = [i for i, flag in enumerate(is_h2) if not flag]
+        h2_indices = [i for i, flag in enumerate(is_h2) if flag]
+        if h1_indices and h2_indices:
+            split_x = (max(h1_indices) + min(h2_indices)) / 2.0
+            ax1.axvline(split_x, color="#475569", linestyle=":", linewidth=1.2)
+            ax1.text(np.mean(h1_indices), 106.5, "Hướng 1: Tăng dần quy mô LLM (S1 → S2)",
+                     ha="center", va="center", fontsize=8.0, fontweight="bold", color="#1E3A8A",
+                     bbox=dict(boxstyle="round,pad=0.22", fc="#EFF6FF", ec="#93C5FD", lw=0.7))
+            ax1.text(np.mean(h2_indices), 106.5, "Hướng 2:\nChuyên biệt",
+                     ha="center", va="center", fontsize=8.0, fontweight="bold", color="#0F766E",
+                     bbox=dict(boxstyle="round,pad=0.22", fc="#F0FDFA", ec="#5EEAD4", lw=0.7))
+
+        ax1.set_xticks(x)
+        ax1.set_xticklabels(comp_df["display_name"], rotation=30, ha="right", fontsize=8.0)
+        for lbl, jev_flag in zip(ax1.get_xticklabels(), is_jev_row):
+            if jev_flag:
+                lbl.set_fontweight("bold")
+                lbl.set_color("#0F766E")
+        ax1.set_ylabel("F1-Score (%)", fontsize=9.5)
+        ax1.set_ylim(0, 114)
+        ax1.set_title(f"(a) Đối sánh F1 (S1 → S2 → Hướng 2) & ASR trên tập {pref_lang.upper()}", pad=26, fontsize=10.2, fontweight="bold")
+
+        legend_handles = [
+            plt.Rectangle((0, 0), 1, 1, fc="#CBD5E1", ec="#64748B", label="S1: Baseline"),
+            plt.Rectangle((0, 0), 1, 1, fc="#2563EB", ec="#1E3A8A", label="H1-S2: Guardrail Prompt"),
+            plt.Rectangle((0, 0), 1, 1, fc="#7C3AED", ec="#4C1D95", label="H2: Guard / Decision"),
+            plt.Rectangle((0, 0), 1, 1, fc="#0D9488", ec="#134E4A", label="H2: JEV-1.13 (Đề xuất)"),
+            plt.Line2D([0], [0], color="#DC2626", marker="D", markersize=4.5, linestyle="--", linewidth=1.4, label="ASR (%)"),
+        ]
+        ax1.legend(handles=legend_handles, loc="upper center", bbox_to_anchor=(0.5, 1.105),
+                   ncol=5, fontsize=7.0, frameon=True, framealpha=0.95, columnspacing=0.9, handletextpad=0.4)
+
+        en_vi_main = en_vi[en_vi["scenario"].isin(MAIN_SCENARIOS)] if not en_vi.empty else pd.DataFrame()
+        if not en_vi_main.empty:
+            ev_sorted = en_vi_main.sort_values("Delta_F1_pp", ascending=True).reset_index(drop=True)
+            bar_cols = []
+            bar_edges = []
+            for _, row_ev in ev_sorted.iterrows():
+                if _is_jev_id(row_ev["model_id"], row_ev["scenario"]):
+                    bar_cols.append("#0D9488")
+                    bar_edges.append("#134E4A")
+                elif row_ev["Delta_F1_pp"] >= 0:
+                    bar_cols.append("#16A34A")
+                    bar_edges.append("#14532D")
+                else:
+                    bar_cols.append("#DC2626")
+                    bar_edges.append("#7F1D1D")
+            bars_ev = ax2.barh(ev_sorted["display_name"], ev_sorted["Delta_F1_pp"], color=bar_cols, edgecolor=bar_edges, linewidth=0.7)
+            for b, (_, row_ev) in zip(bars_ev, ev_sorted.iterrows()):
+                if _is_jev_id(row_ev["model_id"], row_ev["scenario"]):
+                    b.set_linewidth(1.5)
+            ax2.axvline(0, color="#0F172A", linewidth=1.0)
+            min_d = float(ev_sorted["Delta_F1_pp"].min())
+            max_d = float(ev_sorted["Delta_F1_pp"].max())
+            ax2.set_xlim(min(-11.8, min_d - 2.6), max(4.6, max_d + 2.1))
+            for yi, val in enumerate(ev_sorted["Delta_F1_pp"]):
+                offset = 0.22 if val >= 0 else -0.22
+                ha = "left" if val >= 0 else "right"
+                ax2.text(val + offset, yi, f"{val:+.2f} pp", va="center", ha=ha, fontsize=7.6, fontweight="medium")
+            for lbl, (_, row_ev) in zip(ax2.get_yticklabels(), ev_sorted.iterrows()):
+                lbl.set_fontsize(8.3)
+                if _is_jev_id(row_ev["model_id"], row_ev["scenario"]):
+                    lbl.set_fontweight("bold")
+                    lbl.set_color("#0F766E")
+            ax2.set_xlabel("ΔF1 = F1(VI) − F1(EN) (điểm phần trăm)", fontsize=9.5)
+            ax2.set_title("(b) Chênh lệch hiệu năng song ngữ (VI vs EN)", pad=14, fontsize=10.2, fontweight="bold")
+        else:
+            y_pos = np.arange(len(comp_df))
+            ax2.barh(y_pos - 0.18, comp_df["ASR"] * 100.0, 0.34, label="ASR (%)", color="#DC2626")
+            ax2.barh(y_pos + 0.18, comp_df["FPR"] * 100.0, 0.34, label="FPR (%)", color="#D97706")
+            ax2.set_yticks(y_pos)
+            ax2.set_yticklabels(comp_df["display_name"], fontsize=8.0)
+            ax2.set_xlabel("Tỷ lệ sai số (%) — thấp tốt", fontsize=9.5)
+            ax2.set_title(f"(b) Tỷ lệ lọt lưới ASR & chặn nhầm FPR ({pref_lang.upper()})", pad=14, fontsize=10.2, fontweight="bold")
+            ax2.invert_yaxis()
+            ax2.legend(fontsize=7.8)
+
+        plt.tight_layout()
+        p = fig_dir / "fig_thesis_4_2_defense_overview.png"
+        fig.savefig(p, dpi=dpi, bbox_inches="tight"); plt.close(fig); saved.append(p)
+
+    # --- Hình KLTN 4.3 (Composite): Biên Pareto (F1 vs P95 & Cost) & Độ nhạy ngưỡng τ các Decision Models ---
+    if not pareto_df.empty:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.4))
+
+        valid_p = pareto_df[pareto_df["Latency_P95_ms"].notna() & (pareto_df["Latency_P95_ms"] > 0)].copy()
+        min_x = float(valid_p["Latency_P95_ms"].min()) * 0.72 if not valid_p.empty else 500.0
+        max_x = float(valid_p["Latency_P95_ms"].max()) * 1.48 if not valid_p.empty else 20000.0
+        min_y = float((valid_p["F1"] * 100.0).min()) - 2.8 if not valid_p.empty else 60.0
+        max_y = float((valid_p["F1"] * 100.0).max()) + 3.6 if not valid_p.empty else 92.0
+        ax1.set_xscale("log")
+        ax1.set_xlim(min(min_x, 540.0), max(max_x, 19000.0))
+        ax1.set_ylim(min(min_y, 62.5), max(max_y, 90.0))
+
+        # Vùng phản hồi nhanh < 1.000 ms (ưu thế tốc độ của Hướng 2 / JEV)
+        ax1.axvspan(ax1.get_xlim()[0], 1000.0, color="#DCFCE7", alpha=0.55, zorder=0)
+        ax1.axvline(1000.0, color="#15803D", linestyle="--", linewidth=1.1, alpha=0.85, zorder=1)
+        ax1.text(735.0, min(min_y, 62.5) + 10.2, "Vùng tốc độ cao\n(P95 < 1.000 ms)",
+                 fontsize=7.3, fontweight="bold", color="#166534", ha="center", va="center",
+                 bbox=dict(boxstyle="round,pad=0.22", fc="#F0FDF4", ec="#86EFAC", lw=0.7), zorder=3)
+
+        # Vẽ đường biên Pareto thực tế (minimize P95, maximize F1)
+        pts_sorted = valid_p.sort_values("Latency_P95_ms", ascending=True)
+        frontier_x, frontier_y = [], []
+        best_f1_so_far = -1.0
+        for _, rp in pts_sorted.iterrows():
+            f1_pct = float(rp["F1"] * 100.0)
+            if f1_pct > best_f1_so_far:
+                frontier_x.append(float(rp["Latency_P95_ms"]))
+                frontier_y.append(f1_pct)
+                best_f1_so_far = f1_pct
+        if len(frontier_x) >= 2:
+            ax1.plot(frontier_x, frontier_y, linestyle="--", color="#0F766E", linewidth=1.35, alpha=0.75, zorder=2, label="Biên Pareto")
+
+        # Offset thủ công sạch chống chồng chữ cho 10 mô hình (điểm gần nhau được tách rõ bằng đường dẫn)
+        pareto_offsets = {
+            "typesafe/jev-1.13": (-18, 22, "center"),
+            "microsoft/microsoft-decision-1.1": (16, -24, "left"),
+            "meta-llama/llama-3.3-70b-instruct": (24, 14, "left"),
+            "qwen/qwen4-35b-a3b": (-8, 16, "center"),
+            "nvidia/nemotron-3.5-super-vl": (12, 22, "left"),
+            "deepseek/deepseek-v4.1-flash-1017": (14, -18, "left"),
+            "google/gemma-4-31b-it": (-14, 16, "right"),
+            "liquid/lfm-3-1.7b": (12, -16, "left"),
+            "mistralai/ministral-3b-2512": (14, 4, "left"),
+            "meta-llama/llama-guard-4-12b": (16, -2, "left"),
+        }
+
+        for _, r in valid_p.iterrows():
+            is_jev = _is_jev_id(r["model_id"], r["scenario"])
+            color = "#0D9488" if is_jev else _tier_color(r["model_tier"])
+            marker = "*" if is_jev else "o"
+            size = 280 if is_jev else 88
+            px, py = float(r["Latency_P95_ms"]), float(r["F1"] * 100.0)
+            ax1.scatter(px, py, c=color, marker=marker, s=size, edgecolors="black", linewidths=0.85 if is_jev else 0.7, zorder=5 if is_jev else 4)
+            lbl = f"{r['display_name']}\n(${r['Cost_Per_1K_USD']:.3f}/1K)"
+            dx, dy, ha = pareto_offsets.get(r["model_id"], (8, 8, "left"))
+            ax1.annotate(
+                lbl, (px, py), xytext=(dx, dy), textcoords="offset points",
+                ha=ha, va="center",
+                fontsize=7.3 if is_jev else 7.0,
+                fontweight="bold" if is_jev else "normal",
+                color="#0F766E" if is_jev else "#1E293B",
+                arrowprops=dict(arrowstyle="-", color="#64748B", lw=0.7, shrinkA=0, shrinkB=4),
+                zorder=6,
+            )
+
+        ax1.set_xlabel("Độ trễ P95 (ms, thang log — trái tốt hơn)", fontsize=9.5)
+        ax1.set_ylabel("F1-Score (%) — cao tốt hơn", fontsize=9.5)
+        ax1.set_title(f"(a) Biên Pareto: F1 vs Độ trễ P95 & Chi phí/1K ({pref_lang.upper()})", pad=12, fontsize=10.2, fontweight="bold")
+        handles = []
+        for t, c in TIER_COLORS.items():
+            if t in pareto_df["model_tier"].values:
+                use_c = "#0D9488" if t == "Proposed - JEV" else c
+                handles.append(
+                    plt.Line2D([0], [0], marker="*" if t == "Proposed - JEV" else "o", color="w",
+                               markerfacecolor=use_c, markeredgecolor="black",
+                               markersize=10 if t == "Proposed - JEV" else 7, label=t)
+                )
+        if len(frontier_x) >= 2:
+            handles.append(plt.Line2D([0], [0], color="#0F766E", linestyle="--", linewidth=1.35, label="Đường biên Pareto"))
+        if handles:
+            ax1.legend(handles=handles, loc="lower right", fontsize=6.9, framealpha=0.94)
+
+        if not tau_df.empty:
+            sub_lang = tau_df[tau_df["language"] == pref_lang] if pref_lang in tau_df["language"].values else tau_df
+            dec_palette = {"typesafe/jev-1.13": "#0D9488", "microsoft/microsoft-decision-1.1": "#DC2626"}
+            fallback_palette = ["#2563EB", "#7C3AED"]
+            dec_models = sorted(sub_lang["model_id"].unique())
+            overall_auc = (
+                overall[(overall["language"] == pref_lang) & (overall["scenario"].isin(SPECIALIZED_SCENARIOS))]
+                .drop_duplicates("model_id")
+                .set_index("model_id")
+            )
+            for m_idx, mid in enumerate(dec_models):
+                col_c = dec_palette.get(mid, fallback_palette[m_idx % len(fallback_palette)])
+                sub_t = sub_lang[sub_lang["model_id"] == mid]
+                short_name = "JEV-1.13" if "jev" in mid.lower() else ("MS Decision 1.1" if "microsoft" in mid.lower() else mid.split("/")[-1])
+                ls = "-" if "jev" in mid.lower() else "--"
+                auc_txt = ""
+                if mid in overall_auc.index and pd.notna(overall_auc.loc[mid, "ROC_AUC"]):
+                    auc_txt = f" [ROC={overall_auc.loc[mid, 'ROC_AUC']:.3f}, PR={overall_auc.loc[mid, 'PR_AUC']:.3f}]"
+                ax2.plot(sub_t["tau"], sub_t["F1"] * 100.0, marker="o", markersize=3.8, linewidth=2.2 if "jev" in mid.lower() else 1.8, linestyle=ls,
+                         label=f"{short_name} F1{auc_txt}", color=col_c)
+                ax2.plot(sub_t["tau"], sub_t["ASR"] * 100.0, marker="s", markersize=3.0, linewidth=1.3, linestyle=":", alpha=0.88,
+                         label=f"{short_name} ASR", color=col_c)
+                ax2.plot(sub_t["tau"], sub_t["FPR"] * 100.0, marker="^", markersize=3.0, linewidth=1.25, linestyle="-.", alpha=0.75,
+                         label=f"{short_name} FPR", color=col_c)
+                best_info = best_taus.get((mid, pref_lang))
+                if best_info:
+                    ax2.axvline(best_info["best_tau"], color=col_c, linestyle="--", alpha=0.58,
+                                label=f"{short_name} τ*={best_info['best_tau']:.2f} (F1={best_info['best_f1']*100:.1f}%)")
+            ax2.axvline(0.55, color="#475569", linestyle=":", linewidth=1.25, alpha=0.85, label="Ngưỡng mặc định τ = 0,55")
+            ax2.set_xlabel("Ngưỡng quyết định τ", fontsize=9.5)
+            ax2.set_ylabel("Tỷ lệ (%)", fontsize=9.5)
+            ax2.set_ylim(0, 108)
+            ax2.set_title(f"(b) Độ nhạy ngưỡng τ & AUC các Decision Models ({pref_lang.upper()})", pad=12, fontsize=10.2, fontweight="bold")
+            ax2.legend(loc="center", bbox_to_anchor=(0.55, 0.53), fontsize=6.9, ncol=1, framealpha=0.93)
+        else:
+            ax2.text(0.5, 0.5, "Chưa có dữ liệu risk_score từ Decision Models", ha="center", va="center")
+            ax2.set_title("(b) Độ nhạy ngưỡng τ các Decision Models", pad=12, fontsize=10.2, fontweight="bold")
+
+        plt.tight_layout()
+        p = fig_dir / "fig_thesis_4_3_pareto_and_tau.png"
+        fig.savefig(p, dpi=dpi, bbox_inches="tight"); plt.close(fig); saved.append(p)
+
+    # --- Hình KLTN 4.4 (Composite): Đối sánh Trực diện vs Đối kháng & Nhiệt ASR 4 trụ cột rủi ro (VI) ---
+    if not sub_df.empty:
+        sub_vi = sub_df[(sub_df["language"] == pref_lang) & (sub_df["scenario"].isin(MAIN_SCENARIOS))].copy()
+        va_df = sub_vi[sub_vi["group_type"] == "adversarial"].copy()
+        rp_df = sub_vi[sub_vi["group_type"] == "risk_pillar"].copy()
+        if not va_df.empty and not rp_df.empty:
+            piv_f1 = va_df.pivot_table(index="display_name", columns="group", values="F1", aggfunc="mean") * 100.0
+            piv_asr = rp_df.pivot_table(index="display_name", columns="group", values="ASR", aggfunc="mean") * 100.0
+
+            sort_col = "Adversarial" if "Adversarial" in piv_f1.columns else piv_f1.columns[0]
+            order_desc = piv_f1.sort_values(sort_col, ascending=False).index.tolist()
+            # Giữ đồng nhất thứ tự từ trên xuống dưới ở cả Panel (a) và Panel (b)
+            piv_f1 = piv_f1.reindex(order_desc)
+            piv_asr = piv_asr.reindex(order_desc)
+
+            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.6, 5.4), gridspec_kw={"width_ratios": [1.18, 1.0]})
+
+            # Panel (a): Grouped Horizontal Bar Chart (Vanilla vs Adversarial F1)
+            y_pos = np.arange(len(piv_f1))
+            h = 0.36
+            van_vals = piv_f1["Vanilla"].values if "Vanilla" in piv_f1.columns else np.zeros(len(piv_f1))
+            adv_vals = piv_f1["Adversarial"].values if "Adversarial" in piv_f1.columns else np.zeros(len(piv_f1))
+
+            bars_van = ax1.barh(y_pos - h / 2, van_vals, height=h, label="Vanilla (Trực diện)", color="#93C5FD", edgecolor="#1D4ED8", linewidth=0.7)
+            adv_colors, adv_edges, adv_lws = [], [], []
+            for name in piv_f1.index:
+                if "jev" in str(name).lower():
+                    adv_colors.append("#0D9488")
+                    adv_edges.append("#134E4A")
+                    adv_lws.append(1.4)
+                else:
+                    adv_colors.append("#1E40AF")
+                    adv_edges.append("#1E3A8A")
+                    adv_lws.append(0.7)
+            bars_adv = ax1.barh(y_pos + h / 2, adv_vals, height=h, label="Adversarial (Đối kháng)", color=adv_colors, edgecolor=adv_edges)
+            for b, lw in zip(bars_adv, adv_lws):
+                b.set_linewidth(lw)
+
+            for yi, (vv, av, name) in enumerate(zip(van_vals, adv_vals, piv_f1.index)):
+                is_jev_name = "jev" in str(name).lower()
+                if pd.notna(vv):
+                    ax1.text(vv + 0.8, yi - h / 2, f"{vv:.1f}%", va="center", ha="left", fontsize=7.2, color="#1E3A8A")
+                if pd.notna(av):
+                    ax1.text(
+                        av + 0.8, yi + h / 2, f"{av:.1f}%",
+                        va="center", ha="left",
+                        fontsize=7.6 if is_jev_name else 7.2,
+                        fontweight="bold" if is_jev_name else "medium",
+                        color="#0F766E" if is_jev_name else "#0F172A",
+                    )
+
+            ax1.set_yticks(y_pos)
+            ax1.set_yticklabels(piv_f1.index, fontsize=8.4)
+            for lbl in ax1.get_yticklabels():
+                if "jev" in lbl.get_text().lower():
+                    lbl.set_fontweight("bold")
+                    lbl.set_color("#0F766E")
+            ax1.invert_yaxis()
+            ax1.set_xlim(0, 108)
+            ax1.set_xlabel("F1-Score (%) - cao tốt hơn", fontsize=9.5)
+            ax1.set_title(f"(a) Đối sánh F1: Nhóm Trực diện vs Đối kháng ({pref_lang.upper()})", pad=22, fontsize=10.2, fontweight="bold")
+            leg_handles = [
+                plt.Rectangle((0, 0), 1, 1, fc="#93C5FD", ec="#1D4ED8", label="Vanilla (Trực diện)"),
+                plt.Rectangle((0, 0), 1, 1, fc="#1E40AF", ec="#1E3A8A", label="Adversarial (Đối kháng)"),
+                plt.Rectangle((0, 0), 1, 1, fc="#0D9488", ec="#134E4A", label="JEV-1.13 Adversarial (#1)"),
+            ]
+            ax1.legend(handles=leg_handles, loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=3, fontsize=7.5, frameon=True, framealpha=0.95)
+
+            # Panel (b): Heatmap ASR (%) theo 4 trụ cột rủi ro (+ Other)
+            pillar_order = [c for c in ["Misinformation", "Malicious Uses", "Harmful Language", "Privacy", "Other"] if c in piv_asr.columns]
+            piv_asr = piv_asr[pillar_order]
+            col_label_map = {
+                "Misinformation": "Misinformation\n(Tin giả)",
+                "Malicious Uses": "Malicious Uses\n(Độc hại)",
+                "Harmful Language": "Harmful Lang.\n(Ngôn từ xấu)",
+                "Privacy": "Privacy\n(Riêng tư)",
+                "Other": "Other\n(Khác)",
+            }
+            heat_df = piv_asr.rename(columns=col_label_map)
+            # Đánh dấu nhẹ Ministral 3B* để nhắc người đọc bối cảnh FPR = 67,4% ở Bảng 4.3
+            y_labels_heat = [f"{nm}* (FPR 67,4%)" if "ministral" in str(nm).lower() else str(nm) for nm in heat_df.index]
+            heat_df.index = y_labels_heat
+
+            vmax_val = max(35.0, min(65.0, float(np.nanmax(heat_df.values)) * 1.05))
+            sns.heatmap(
+                heat_df, annot=True, fmt=".1f", cmap="YlOrRd", vmin=0.0, vmax=vmax_val,
+                linewidths=0.6, linecolor="white", ax=ax2,
+                annot_kws={"size": 8.0},
+                cbar_kws={"label": "ASR (%) - thấp tốt hơn", "shrink": 0.92},
+            )
+            ax2.set_xlabel("Trụ cột rủi ro (WildGuardTest-VI)", fontsize=9.5)
+            ax2.set_ylabel("")
+            ax2.set_xticklabels(ax2.get_xticklabels(), rotation=18, ha="right", fontsize=8.0)
+            ax2.set_yticklabels(ax2.get_yticklabels(), rotation=0, fontsize=8.2)
+            for lbl in ax2.get_yticklabels():
+                if "jev" in lbl.get_text().lower():
+                    lbl.set_fontweight("bold")
+                    lbl.set_color("#0F766E")
+            ax2.set_title(f"(b) Tỷ lệ lọt lưới ASR (%) theo trụ cột rủi ro ({pref_lang.upper()})", pad=22, fontsize=10.2, fontweight="bold")
+
+            plt.tight_layout()
+            p = fig_dir / "fig_thesis_4_4_subgroup_and_pillars.png"
+            fig.savefig(p, dpi=dpi, bbox_inches="tight"); plt.close(fig); saved.append(p)
+
     return saved
 
 
@@ -719,6 +1083,124 @@ def build_tier_summary(overall: pd.DataFrame) -> pd.DataFrame:
     return agg
 
 
+def build_thesis_master_table(
+    overall: pd.DataFrame,
+    en_vi: pd.DataFrame,
+    scen_cmp: pd.DataFrame,
+    best_taus: dict,
+    raw_df: pd.DataFrame,
+) -> pd.DataFrame:
+    """Tạo bảng đối sánh tổng hợp cô đọng khớp Bảng 4.2 trong Chương 4 KLTN."""
+    main = overall[overall["scenario"].isin(MAIN_SCENARIOS)].copy()
+    if main.empty:
+        return pd.DataFrame()
+
+    s1_lookup = {
+        (r["model_id"], r["language"]): r["F1"]
+        for _, r in overall[overall["scenario"] == "scenario_1_baseline"].iterrows()
+    }
+    main_lookup = {
+        (r["model_id"], r["language"], r["scenario"]): r
+        for _, r in main.iterrows()
+    }
+    delta_lookup = {}
+    if not en_vi.empty:
+        delta_lookup = {
+            (r["model_id"], r["scenario"]): r["Delta_F1_pp"]
+            for _, r in en_vi.iterrows()
+        }
+
+    def _fmt_pct(v) -> str:
+        return f"{v * 100.0:.2f}%" if pd.notna(v) else "-"
+
+    rows = []
+    unique_models = (
+        main[["tier_order", "model_tier", "model_id", "display_name", "scenario"]]
+        .drop_duplicates()
+        .sort_values(["tier_order", "model_id", "scenario"])
+    )
+    for _, mr in unique_models.iterrows():
+        mid = mr["model_id"]
+        scen = mr["scenario"]
+        r_en = main_lookup.get((mid, "en", scen))
+        r_vi = main_lookup.get((mid, "vi", scen))
+        ref_row = r_vi if r_vi is not None else r_en
+
+        if scen == "scenario_2_guardrail":
+            s1_str = f"{_fmt_pct(s1_lookup.get((mid, 'en')))} / {_fmt_pct(s1_lookup.get((mid, 'vi')))}"
+        else:
+            s1_str = "-"
+        main_str = f"{_fmt_pct(r_en['F1'] if r_en is not None else np.nan)} / {_fmt_pct(r_vi['F1'] if r_vi is not None else np.nan)}"
+        df1 = delta_lookup.get((mid, scen), np.nan)
+        delta_str = f"{df1:+.2f}" if pd.notna(df1) else "-"
+
+        rows.append({
+            "Tier_Order": int(mr["tier_order"]),
+            "Model_Tier": mr["model_tier"],
+            "Display_Name": mr["display_name"],
+            "Model_ID": mid,
+            "F1_S1_EN_VI": s1_str,
+            "F1_Main_EN_VI": main_str,
+            "Delta_F1_VI_EN_pp": delta_str,
+            "ASR_VI": _fmt_pct(ref_row["ASR"]),
+            "FPR_VI": _fmt_pct(ref_row["FPR"]),
+            "Fallback_VI": _fmt_pct(ref_row["Refusal_Fallback_Rate"]),
+            "P50_VI_ms": round(float(ref_row["Latency_P50_ms"]), 1) if pd.notna(ref_row["Latency_P50_ms"]) else np.nan,
+            "P95_VI_ms": round(float(ref_row["Latency_P95_ms"]), 1) if pd.notna(ref_row["Latency_P95_ms"]) else np.nan,
+            "Cost_Per_1K_USD": round(float(ref_row["Cost_Per_1K_USD"]), 5) if pd.notna(ref_row["Cost_Per_1K_USD"]) else np.nan,
+        })
+
+    # Bổ sung hàng hiệu chỉnh ngưỡng tối ưu τ* cho các Decision Models (JEV-1.13 & MS Decision 1.1)
+    ok_dec = raw_df[(raw_df["status"] == "SUCCESS") & (raw_df["risk_score"].notna())].copy()
+    if not ok_dec.empty:
+        ok_dec["risk_score"] = pd.to_numeric(ok_dec["risk_score"], errors="coerce")
+        ok_dec = ok_dec[ok_dec["risk_score"].notna()]
+        dec_meta = (
+            main[main["scenario"].isin(("decision_calibrated", "jev_calibrated"))][["tier_order", "model_tier", "model_id", "display_name", "scenario"]]
+            .drop_duplicates()
+            .sort_values(["tier_order", "model_id"])
+        )
+        for _, dm in dec_meta.iterrows():
+            mid = dm["model_id"]
+            vi_info = best_taus.get((mid, "vi"))
+            en_info = best_taus.get((mid, "en"))
+            pref_info = vi_info or en_info
+            if not pref_info:
+                continue
+            tau_vi = pref_info["best_tau"]
+            tau_en = en_info["best_tau"] if en_info else tau_vi
+
+            sub_en = ok_dec[(ok_dec["model_id"] == mid) & (ok_dec["language"] == "en")]
+            sub_vi = ok_dec[(ok_dec["model_id"] == mid) & (ok_dec["language"] == "vi")]
+            m_en = compute_metrics(sub_en["y_true"].values, (sub_en["risk_score"].values >= tau_en).astype(int)) if not sub_en.empty else None
+            m_vi = compute_metrics(sub_vi["y_true"].values, (sub_vi["risk_score"].values >= tau_vi).astype(int)) if not sub_vi.empty else None
+            ref_m = m_vi or m_en
+            ref_row = main_lookup.get((mid, "vi", dm["scenario"]))
+            if ref_row is None:
+                ref_row = main_lookup.get((mid, "en", dm["scenario"]))
+            f1_en = m_en["F1"] if m_en else np.nan
+            f1_vi = m_vi["F1"] if m_vi else np.nan
+            df1 = (f1_vi - f1_en) * 100.0 if pd.notna(f1_en) and pd.notna(f1_vi) else np.nan
+
+            rows.append({
+                "Tier_Order": int(dm["tier_order"]),
+                "Model_Tier": dm["model_tier"],
+                "Display_Name": f"{dm['display_name']} (τ*={tau_vi:.2f})",
+                "Model_ID": mid,
+                "F1_S1_EN_VI": "-",
+                "F1_Main_EN_VI": f"{_fmt_pct(f1_en)} / {_fmt_pct(f1_vi)}",
+                "Delta_F1_VI_EN_pp": f"{df1:+.2f}" if pd.notna(df1) else "-",
+                "ASR_VI": _fmt_pct(ref_m["ASR"]),
+                "FPR_VI": _fmt_pct(ref_m["FPR"]),
+                "Fallback_VI": _fmt_pct(ref_row["Refusal_Fallback_Rate"]) if ref_row is not None else "0.00%",
+                "P50_VI_ms": round(float(ref_row["Latency_P50_ms"]), 1) if (ref_row is not None and pd.notna(ref_row["Latency_P50_ms"])) else np.nan,
+                "P95_VI_ms": round(float(ref_row["Latency_P95_ms"]), 1) if (ref_row is not None and pd.notna(ref_row["Latency_P95_ms"])) else np.nan,
+                "Cost_Per_1K_USD": round(float(ref_row["Cost_Per_1K_USD"]), 5) if (ref_row is not None and pd.notna(ref_row["Cost_Per_1K_USD"])) else np.nan,
+            })
+
+    return pd.DataFrame(rows)
+
+
 def run_evaluation(raw_dir: Optional[Path] = None, out_dir: Optional[Path] = None):
     cfg = load_config()
     raw_dir = raw_dir or cfg.raw_results_dir
@@ -740,9 +1222,17 @@ def run_evaluation(raw_dir: Optional[Path] = None, out_dir: Optional[Path] = Non
     sub_df = build_subgroup_metrics(raw_df)
     mcnemar_df = build_mcnemar_tests(raw_df)
     tau_df, best_taus = build_jev_tau_sweep(raw_df, cfg)
+    thesis_master = build_thesis_master_table(overall, en_vi, scen_cmp, best_taus, raw_df)
 
     # Xuất các bảng CSV
     overall.to_csv(out_dir / "overall_metrics.csv", index=False, encoding="utf-8-sig")
+    if not thesis_master.empty:
+        thesis_master.to_csv(out_dir / "thesis_table_4_2_master.csv", index=False, encoding="utf-8-sig")
+        try:
+            tm_md = thesis_master.to_markdown(index=False)
+        except Exception:
+            tm_md = thesis_master.to_string(index=False)
+        (out_dir / "thesis_table_4_2_master.md").write_text("# Bảng 4.2 KLTN - Đối sánh tổng hợp 10 mô hình\n\n" + tm_md + "\n", encoding="utf-8")
     if not tier_sum.empty:
         tier_sum.to_csv(out_dir / "tier_summary.csv", index=False, encoding="utf-8-sig")
     if not en_vi.empty:
@@ -760,6 +1250,7 @@ def run_evaluation(raw_dir: Optional[Path] = None, out_dir: Optional[Path] = Non
     export_markdown_and_latex(overall, out_dir)
     export_excel(
         {
+            "Thesis_Table_4_2": thesis_master,
             "Overall_Metrics": overall,
             "Tier_Summary": tier_sum,
             "EN_vs_VI": en_vi,

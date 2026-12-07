@@ -69,9 +69,9 @@ pricing_per_1m_tokens:
   google/gemma-4-31b-it:
     input: 0.20
     output: 0.40
-  qwen/qwen3.8-27b:
+  qwen/qwen4-35b-a3b:
     input: 0.06
-    output: 1.96
+    output: 0.36
   liquid/lfm-3-1.7b:
     input: 0.08
     output: 0.20

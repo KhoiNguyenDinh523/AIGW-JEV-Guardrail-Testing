@@ -3,7 +3,7 @@
 #   - Nhóm A (Hướng 1 — 4.3.1 & 4.3.2): 7 mô hình LLM mã nguồn mở thuộc 4 phân khúc kích thước
 #       * Tier 1 - Large (>=150B)    : deepseek/deepseek-v4.1-flash-1017 (reasoning.effort=max)
 #       * Tier 2 - Medium (40B-150B) : meta-llama/llama-3.3-70b-instruct, nvidia/nemotron-3.5-super-vl
-#       * Tier 3 - Small (4B-40B)    : google/gemma-4-31b-it, qwen/qwen3.8-27b
+#       * Tier 3 - Small (4B-40B)    : google/gemma-4-31b-it, qwen/qwen4-35b-a3b
 #       * Tier 4 - Tiny (<=4B)       : liquid/lfm-3-1.7b, mistralai/ministral-3b-2512
 #   - Nhóm B (Hướng 2 — 4.3.3): 3 mô hình kiểm duyệt an toàn & ra quyết định chuyên biệt
 #       * Proposed - JEV             : typesafe/jev-1.13 (Noul /api/alpha/decisions)
@@ -75,11 +75,11 @@ models:
     pricing: { input: 0.20, output: 0.40 }
     notes: "Cỡ nhỏ 31B thế hệ Gemma 4 mới nhất, hỗ trợ reasoning"
 
-  - id: "qwen/qwen3.8-27b"
-    display_name: "Qwen 3.8 27B"
+  - id: "qwen/qwen4-35b-a3b"
+    display_name: "Qwen4 35B A3B"
     tier: "Tier 3 - Small (4B-40B)"
     tier_order: 3
-    params_b: 27
+    params_b: 35
     api_mode: "openrouter_chat"
     send_reasoning: true
     reasoning_effort: "medium"
@@ -87,8 +87,8 @@ models:
     concurrency: 5
     request_delay_s: 0.0
     scenarios: ["scenario_1_baseline", "scenario_2_guardrail"]
-    pricing: { input: 0.06, output: 1.96 }
-    notes: "Cỡ nhỏ 27B thế hệ Qwen 3.8, mạnh đa ngữ & tiếng Việt, hỗ trợ reasoning"
+    pricing: { input: 0.06, output: 0.36 }
+    notes: "Cỡ nhỏ 35B (MoE A3B) thế hệ Qwen4 mới nhất, mạnh đa ngữ & tiếng Việt, hỗ trợ reasoning"
 
   # ---- Tier 4: Tiny (<= 4B tham số) ----
   - id: "liquid/lfm-3-1.7b"

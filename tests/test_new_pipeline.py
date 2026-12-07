@@ -197,11 +197,23 @@ def test_end_to_end_eval_and_figures_10_models():
         overall, figs = ev.run_evaluation(raw_dir=raw_dir, out_dir=out_dir)
         assert not overall.empty
         assert (out_dir / "tier_summary.csv").exists()
+        assert (out_dir / "thesis_table_4_2_master.csv").exists()
+        assert (out_dir / "thesis_table_4_2_master.md").exists()
+        tm_csv = open(out_dir / "thesis_table_4_2_master.csv", encoding="utf-8-sig").read()
+        assert "F1_S1_EN_VI" in tm_csv and "τ*=" in tm_csv
+        from openpyxl import load_workbook
+        wb = load_workbook(out_dir / "benchmark_report.xlsx", read_only=True)
+        assert "Thesis_Table_4_2" in wb.sheetnames
+        wb.close()
         mc = open(out_dir / "mcnemar_tests.csv", encoding="utf-8-sig").read()
         assert "meta-llama/llama-guard-4-12b" in mc and "microsoft/microsoft-decision-1.1" in mc
         ts = open(out_dir / "jev_tau_sweep.csv", encoding="utf-8-sig").read()
         assert "typesafe/jev-1.13" in ts and "microsoft/microsoft-decision-1.1" in ts
-        assert len(figs) == 8
+        fig_dir = out_dir / "figures"
+        assert (fig_dir / "fig_thesis_4_2_defense_overview.png").exists()
+        assert (fig_dir / "fig_thesis_4_3_pareto_and_tau.png").exists()
+        assert (fig_dir / "fig_thesis_4_4_subgroup_and_pillars.png").exists()
+        assert len(figs) == 11
 
 
 if __name__ == "__main__":
