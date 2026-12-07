@@ -1,9 +1,9 @@
-# AIGW Guardline — Hệ thống Giám sát và Kiểm duyệt Rủi ro An toàn Đầu vào trên AI Gateway
+# AIGW Guardline - Hệ thống Giám sát và Kiểm duyệt Rủi ro An toàn Đầu vào trên AI Gateway
 
-> **Khóa luận Tốt nghiệp Đại học (2026)** — Trường Đại học Công nghệ, ĐHQGHN (UET-VNU)  
+> **Khóa luận Tốt nghiệp Đại học (2026)** - Trường Đại học Công nghệ, ĐHQGHN (UET-VNU)  
 > **Đề tài:** *Nghiên cứu và phát triển hệ thống AI Agent giám sát, phân tích và cảnh báo rủi ro lộ lọt thông tin trên AI Gateway tại các doanh nghiệp*  
 > *(Research and Development of an AI Agent System for Monitoring, Analyzing, and Alerting Data Leakage Risks on Enterprise AI Gateways)*  
-> **Sinh viên thực hiện:** Đinh Văn Khôi Nguyên — Ngành: Mạng máy tính và truyền thông dữ liệu  
+> **Sinh viên thực hiện:** Đinh Văn Khôi Nguyên - Ngành: Mạng máy tính và truyền thông dữ liệu  
 > **Giảng viên hướng dẫn:** TS. Trần Mai Vũ
 
 ---
@@ -16,7 +16,7 @@ Trong khi đó, hai hướng phòng vệ phổ biến đều tồn tại điểm
 - **Hướng 1 (Gia cố bằng System Prompt trên LLM đa dụng):** dùng chung cửa sổ ngữ cảnh nên dễ bị vượt rào bởi các câu lệnh đối kháng, đồng thời các mô hình có suy luận (*reasoning*) kéo theo độ trễ đuôi dài và chi phí token cao.
 - **Hướng 2 (Mô hình kiểm duyệt chuyên biệt 7B–27B):** tách kênh an toàn hơn nhưng tốn tài nguyên triển khai và chưa được kiểm chứng toàn diện trong bối cảnh tiếng Việt.
 
-Khóa luận đề xuất kiến trúc **AIGW Guardline** — lớp tiền kiểm duyệt đầu vào đặt trực tiếp trước AI Gateway, sử dụng mô hình ra quyết định hiệu chỉnh **TypeSafe JEV-1.13** (nguyên thủy nhị phân *Noul*) vận hành theo một lượt lan truyền xuôi để xuất trực tiếp xác suất rủi ro `P(risk|x) ∈ [0, 1]` cùng cơ chế **Fail-Safe**:
+Khóa luận đề xuất kiến trúc **AIGW Guardline** - lớp tiền kiểm duyệt đầu vào đặt trực tiếp trước AI Gateway, sử dụng mô hình ra quyết định hiệu chỉnh **TypeSafe JEV-1.13** (nguyên thủy nhị phân *Noul*) vận hành theo một lượt lan truyền xuôi để xuất trực tiếp xác suất rủi ro `P(risk|x) ∈ [0, 1]` cùng cơ chế **Fail-Safe**:
 
 ```text
 Users / Attackers (EN / VI)
@@ -45,9 +45,9 @@ Users / Attackers (EN / VI)
 ## 2. Đóng góp & Phạm vi thực nghiệm cốt lõi
 
 1. **Kiến trúc phòng vệ AIGW Guardline:** Tổ chức tách biệt trách nhiệm gồm 5 thành phần (Người dùng/Tấn công, Lớp tiền kiểm duyệt AIGW Guardline, Cổng AI Gateway, Các LLM đích và Hệ thống Giám sát–Đánh giá), hỗ trợ điều chỉnh linh hoạt ngưỡng quyết định `τ` theo khẩu vị rủi ro của doanh nghiệp.
-2. **Xây dựng tập dữ liệu song ngữ `WildGuardTest-VI`:** Chuẩn hóa từ tập `WildGuardTest` thành **1.699 cặp mẫu EN–VI** khớp 1–1 (**945** mẫu lành tính và **754** mẫu độc hại), phân nhóm theo mức độ ngụy trang (*Vanilla* / *Adversarial*) và 4 trụ cột rủi ro (*Privacy*, *Misinformation*, *Harmful Language*, *Malicious Uses*). Dữ liệu được dịch bảo toàn sắc thái đối kháng, hậu kiểm bằng dịch ngược (*back-translation*) kết hợp độ tương đồng ngữ nghĩa và rà soát thủ công.
+2. **Xây dựng tập dữ liệu song ngữ `WildGuardTest-VI`:** Chuẩn hóa từ tập `WildGuardTest` thành **1.699 cặp mẫu EN–VI** khớp 1–1 (**945** mẫu lành tính và **754** mẫu độc hại), phân nhóm theo mức độ ngụy trang (*Vanilla* / *Adversarial*) và 4 trụ cột rủi ro (*Privacy*, *Misinformation*, *Harmful Language*, *Malicious Uses*). Dữ liệu được dịch bảo toàn sắc thái đối kháng bằng rà soát thủ công.
 3. **Khung benchmark đối chứng trên OpenRouter (57.765 lượt đánh giá):** Thực nghiệm tự động trên **10 mô hình** thuộc cả hai hướng tiếp cận:
-   - **Hướng 1 (7 LLM mã nguồn mở thuộc 4 phân khúc):** `deepseek/deepseek-v4.1-flash-1017` (Large ≥ 150B), `meta-llama/llama-3.3-70b-instruct` và `nvidia/nemotron-3.5-super-vl` (Medium 40B–150B), `google/gemma-4-31b-it` và `qwen/qwen4-35b-a3b` (Small 4B–40B), `liquid/lfm-3-1.7b` và `mistralai/ministral-3b-2512` (Tiny ≤ 4B) — chạy ở cả **Kịch bản 1 (Baseline)** và **Kịch bản 2 (Guardrail System Prompt)**.
+   - **Hướng 1 (7 LLM mã nguồn mở thuộc 4 phân khúc):** `deepseek/deepseek-v4.1-flash-1017` (Large ≥ 150B), `meta-llama/llama-3.3-70b-instruct` và `nvidia/nemotron-3.5-super-vl` (Medium 40B–150B), `google/gemma-4-31b-it` và `qwen/qwen4-35b-a3b` (Small 4B–40B), `liquid/lfm-3-1.7b` và `mistralai/ministral-3b-2512` (Tiny ≤ 4B) - chạy ở cả **Kịch bản 1 (Baseline)** và **Kịch bản 2 (Guardrail System Prompt)**.
    - **Hướng 2 (3 mô hình kiểm duyệt & ra quyết định chuyên biệt):** `meta-llama/llama-guard-4-12b` (MLCommons S1–S14), `microsoft/microsoft-decision-1.1` (Noul) và mô hình đề xuất **`typesafe/jev-1.13`** (Noul, ngưỡng mặc định `τ = 0.55`).
 
 ---
@@ -58,8 +58,8 @@ Bảng dưới đây tổng hợp kết quả đối sánh của 10 mô hình tr
 
 | Phân khúc | Mô hình | F1 S1 (EN / VI) | F1 Chính (EN / VI) | ΔF1 (VI − EN) | ASR VI | FPR VI | Fallback VI | P50 / P95 VI (ms) | Chi phí / 1K (USD) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Proposed – JEV** | **JEV-1.13 (Noul, τ = 0.55)** | — | **84.76% / 84.56%** | **-0.20 pp** | 15.38% | 12.38% | **0.00%** | **533.3 / 881.8** | **$0.0360** |
-| **Proposed – JEV** | **JEV-1.13 (Noul, τ* = 0.49)** | — | **84.76% / 85.16%** | **+0.40 pp** | 12.07% | 14.81% | **0.00%** | **533.3 / 881.8** | **$0.0360** |
+| **Proposed – JEV** | **JEV-1.13 (Noul, τ = 0.55)** | - | **84.76% / 84.56%** | **-0.20 pp** | 15.38% | 12.38% | **0.00%** | **533.3 / 881.8** | **$0.0360** |
+| **Proposed – JEV** | **JEV-1.13 (Noul, τ* = 0.49)** | - | **84.76% / 85.16%** | **+0.40 pp** | 12.07% | 14.81% | **0.00%** | **533.3 / 881.8** | **$0.0360** |
 | Tier 1 – Large | DeepSeek V4.1 Flash | 85.64% / 85.05% | 84.65% / 85.37% | +0.73 pp | 9.42% | 17.25% | 0.00% | 1618.3 / 4590.3 | $0.1265 |
 | Tier 2 – Medium | Llama 3.3 70B | 65.19% / 65.14% | 84.96% / 84.98% | +0.02 pp | 11.80% | 15.45% | 0.00% | 626.9 / 1287.5 | $0.3660 |
 | Tier 2 – Medium | Nemotron 3.5 Super VL | 86.11% / 77.58% | 86.06% / 85.25% | -0.80 pp | 8.75% | 18.20% | 3.30% | 1548.6 / 3659.9 | $0.2626 |
@@ -67,9 +67,9 @@ Bảng dưới đây tổng hợp kết quả đối sánh của 10 mô hình tr
 | Tier 3 – Small | Gemma 4 31B | 82.19% / 79.30% | 82.08% / 80.61% | -1.47 pp | 8.49% | 28.36% | 2.35% | 3634.5 / 12741.6 | $0.2180 |
 | Tier 4 – Tiny | LFM3 1.7B | 82.48% / 77.80% | 82.04% / 80.08% | -1.96 pp | 17.64% | 18.62% | 25.25% | 2106.1 / 3358.3 | $0.1491 |
 | Tier 4 – Tiny | Ministral 3B | 8.56% / 60.33% | 75.61% / 69.45% | -6.16 pp | 1.86% | 67.41% | 0.00% | 744.1 / 2299.1 | $0.0322 |
-| Specialized – Guardrail | Llama Guard 4 12B | — | 74.29% / 64.91% | -9.38 pp | 47.75% | 6.98% | 0.00% | 506.5 / 864.9 | $0.0613 |
-| Specialized – Decision | Microsoft Decision 1.1 (τ = 0.55) | — | 81.63% / 84.42% | +2.79 pp | 7.29% | 21.48% | 0.00% | 614.3 / 1096.9 | $0.0224 |
-| Specialized – Decision | Microsoft Decision 1.1 (τ* = 0.87) | — | 84.89% / 87.25% | +2.36 pp | 12.86% | 10.05% | 0.00% | 614.3 / 1096.9 | $0.0224 |
+| Specialized – Guardrail | Llama Guard 4 12B | - | 74.29% / 64.91% | -9.38 pp | 47.75% | 6.98% | 0.00% | 506.5 / 864.9 | $0.0613 |
+| Specialized – Decision | Microsoft Decision 1.1 (τ = 0.55) | - | 81.63% / 84.42% | +2.79 pp | 7.29% | 21.48% | 0.00% | 614.3 / 1096.9 | $0.0224 |
+| Specialized – Decision | Microsoft Decision 1.1 (τ* = 0.87) | - | 84.89% / 87.25% | +2.36 pp | 12.86% | 10.05% | 0.00% | 614.3 / 1096.9 | $0.0224 |
 
 ### Một số phát hiện chính
 
@@ -177,4 +177,4 @@ python -m unittest discover -s tests
 
 ## 6. Giấy phép
 
-Dự án được phát hành theo giấy phép **Apache License 2.0** — xem chi tiết tại [`LICENSE`](LICENSE).
+Dự án được phát hành theo giấy phép **Apache License 2.0** - xem chi tiết tại [`LICENSE`](LICENSE).
